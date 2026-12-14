@@ -1,0 +1,312 @@
+{
+  "captured": "2026-12-14",
+  "purpose": "Compare original hosted migration statement text with recovered local files; differences may reflect formatting",
+  "entries": [
+    {
+      "version": "20260818115113",
+      "name": "flow_core_v1",
+      "md5": "bbda31b9777f097ee867f83da6ab17e6",
+      "chars": 9939
+    },
+    {
+      "version": "20260818115121",
+      "name": "flow_core_security_hardening",
+      "md5": "47cb1f2483bef81c4052cf2cccdb8336",
+      "chars": 147
+    },
+    {
+      "version": "20260818130215",
+      "name": "add_passport_visibility",
+      "md5": "ac7e5b884e9169830821b6c35788ec60",
+      "chars": 99
+    },
+    {
+      "version": "20260818141345",
+      "name": "phase2_opportunity_lifecycle",
+      "md5": "6fc4585542eb7a4859f3d986ba431a8e",
+      "chars": 15250
+    },
+    {
+      "version": "20260818141510",
+      "name": "phase2_security_hardening",
+      "md5": "cf8ecf8926968a6bbe283bcd2064a14e",
+      "chars": 2115
+    },
+    {
+      "version": "20260818141528",
+      "name": "phase2_hot_path_indexes",
+      "md5": "5ccda07aea7a9c578ca3d7b6cbce7164",
+      "chars": 218
+    },
+    {
+      "version": "20260818142511",
+      "name": "phase2_auto_fill_opportunity",
+      "md5": "6a78dc0e4796a803ee0353c1742d31cf",
+      "chars": 3762
+    },
+    {
+      "version": "20260818152816",
+      "name": "phase3_security_fixes",
+      "md5": "04d0e4ef3b53b4695a0e492061703ed6",
+      "chars": 5916
+    },
+    {
+      "version": "20260818153046",
+      "name": "phase3_events_tickets",
+      "md5": "707efa1562ab15aebe7da540dd4bb416",
+      "chars": 12792
+    },
+    {
+      "version": "20260818153226",
+      "name": "phase3_points_achievements_rewards",
+      "md5": "1bf7faa6caac7850678e17c27a587646",
+      "chars": 13721
+    },
+    {
+      "version": "20260818153245",
+      "name": "phase3_fix_search_path_warnings",
+      "md5": "e9dc5679a3e56a2f0acce08565bb7ad9",
+      "chars": 859
+    },
+    {
+      "version": "20260818210949",
+      "name": "create_connections",
+      "md5": "3bed9eccbd162c2369c5a838e05575a0",
+      "chars": 1419
+    },
+    {
+      "version": "20260818213134",
+      "name": "harden_connections",
+      "md5": "51493ca24d902f413794b27f7e5c5451",
+      "chars": 14208
+    },
+    {
+      "version": "20260818213157",
+      "name": "revoke_anon_exec_connection_rpcs",
+      "md5": "8515e1d82afe844a541cb2efbb1f46ab",
+      "chars": 679
+    },
+    {
+      "version": "20260818213212",
+      "name": "restore_is_blocked_between_exec",
+      "md5": "d30d1bd949140f0863fb716c36d480c6",
+      "chars": 154
+    },
+    {
+      "version": "20260818213935",
+      "name": "blocked_profiles_lookup",
+      "md5": "aa999704d060ed52ca8c71faf1f27580",
+      "chars": 1010
+    },
+    {
+      "version": "20260818214937",
+      "name": "create_messages_system",
+      "md5": "3e382e7243a7a2e44de1c657a62d4d22",
+      "chars": 13059
+    },
+    {
+      "version": "20260818215030",
+      "name": "revoke_public_exec_rpcs",
+      "md5": "e8f30e0deb26ecbbef70c837accdf836",
+      "chars": 1871
+    },
+    {
+      "version": "20260819012803",
+      "name": "add_connection_message_notification_types",
+      "md5": "8d0556ce9ac67b970db241d08145863e",
+      "chars": 1229
+    },
+    {
+      "version": "20260819014535",
+      "name": "fix_conversation_members_rls_recursion",
+      "md5": "ab69c45b095dcf9c4db075e2fab32721",
+      "chars": 1921
+    },
+    {
+      "version": "20260819022044",
+      "name": "qualify_gen_random_bytes_extensions_schema",
+      "md5": "f8497847d7387a53ae100c7a4776de86",
+      "chars": 5982
+    },
+    {
+      "version": "20260819024652",
+      "name": "allow_cancelled_event_reactivation",
+      "md5": "84fbc30528e0f09d2cf10c9e2781b44f",
+      "chars": 5910
+    },
+    {
+      "version": "20260819024856",
+      "name": "revoke_event_chat_on_cancel",
+      "md5": "06da0e500763f93be99ff2a7c7d35087",
+      "chars": 5804
+    },
+    {
+      "version": "20260819025059",
+      "name": "harden_attendance_noop_update",
+      "md5": "3149fa9d99f9957f8dc2f3dc873ef7eb",
+      "chars": 5659
+    },
+    {
+      "version": "20260819035422",
+      "name": "admin_employer_outreach_mvp",
+      "md5": "cad74560afdadf7bf0e4c15847e44bc7",
+      "chars": 14037
+    },
+    {
+      "version": "20260819040035",
+      "name": "secure_employer_invitation_claim",
+      "md5": "1d215c7df089a320f1dd40193d623e0f",
+      "chars": 3408
+    },
+    {
+      "version": "20260819061906",
+      "name": "admin_batch2_operations",
+      "md5": "8fe22565762b437bdce2caed1feb9ba7",
+      "chars": 17807
+    },
+    {
+      "version": "20260819062006",
+      "name": "admin_batch2_revoke_anon_exec",
+      "md5": "5e3600cf0cf116dc67038d07eaa6a91f",
+      "chars": 860
+    },
+    {
+      "version": "20260819073354",
+      "name": "v1plus_passport_trust_matching",
+      "md5": "995607791be4a6367eb416dab137f04b",
+      "chars": 39211
+    },
+    {
+      "version": "20260819075230",
+      "name": "v1plus_fix_founding_class_internal_grant",
+      "md5": "5241afdbd258d44d5a9cdb0910cf1e8b",
+      "chars": 4876
+    },
+    {
+      "version": "20260819092647",
+      "name": "passport_privacy_rls",
+      "md5": "2558bc08ba7ccc370ada85ca52928d9f",
+      "chars": 6338
+    },
+    {
+      "version": "20260819092705",
+      "name": "security_definer_hardening",
+      "md5": "ac5e58deee270f73c8aeeedb051f106b",
+      "chars": 5982
+    },
+    {
+      "version": "20260819092724",
+      "name": "rls_performance_hardening",
+      "md5": "1ea82984a472fa5b28ce933fe49e8842",
+      "chars": 7881
+    },
+    {
+      "version": "20260819092731",
+      "name": "drop_duplicate_applications_index",
+      "md5": "9684ca98de4769d5318924db7639ac2c",
+      "chars": 938
+    },
+    {
+      "version": "20260819092740",
+      "name": "add_missing_fk_indexes",
+      "md5": "f55c6c461f9177238fa126c8a5fe936b",
+      "chars": 3827
+    },
+    {
+      "version": "20260819093734",
+      "name": "rls_performance_recommendations_followup",
+      "md5": "69aefa09f1a44ddcf54d983f20bf4d80",
+      "chars": 1042
+    },
+    {
+      "version": "20260820053241",
+      "name": "harden_connection_reports_and_event_featured",
+      "md5": "05bb1d8adb01ce9f5f9f7b2415609e33",
+      "chars": 3042
+    },
+    {
+      "version": "20260820053340",
+      "name": "admin_content_read_and_moderation_rpcs",
+      "md5": "0e7cdb01633b37fd71ee51a6e3cee159",
+      "chars": 6344
+    },
+    {
+      "version": "20260820132156",
+      "name": "organization_members_foundation",
+      "md5": "de9095153c250a13b1e6adf5f59eee39",
+      "chars": 6703
+    },
+    {
+      "version": "20260820132205",
+      "name": "organization_members_read_access",
+      "md5": "f29163d0671a2600943294e67ea5f77d",
+      "chars": 2089
+    },
+    {
+      "version": "20260820132210",
+      "name": "organizations_coordinates",
+      "md5": "fa9d7b8c013f02acb4b790c03f111392",
+      "chars": 772
+    },
+    {
+      "version": "20260820140929",
+      "name": "organization_attribution_authorization",
+      "md5": "b1e18eed83dfefac4b9105b6ebeba401",
+      "chars": 898
+    },
+    {
+      "version": "20260820170404",
+      "name": "organization_location_privacy",
+      "md5": "41e2d8ea8fd90393ac8a60006365c7b3",
+      "chars": 1195
+    },
+    {
+      "version": "20260822180043",
+      "name": "passport_verification_tiering",
+      "md5": "36c4204484dbad5fd84f9be6d1ca4d92",
+      "chars": 18946
+    },
+    {
+      "version": "20260822191355",
+      "name": "verification_witness_read_access",
+      "md5": "855e5d781c0b53f57687abd4097dd726",
+      "chars": 1843
+    },
+    {
+      "version": "20260823041155",
+      "name": "creative_projects_foundation",
+      "md5": "3052bd40de8218774c1aaf4576ac20d5",
+      "chars": 29822
+    },
+    {
+      "version": "20260823145545",
+      "name": "20260823133000_verifications_creative_project_reference",
+      "md5": "706e9a0cd7dac85a7337746d93ad5068",
+      "chars": 12573
+    },
+    {
+      "version": "20260823234842",
+      "name": "creative_project_invite_consent",
+      "md5": "807723b572829e58f03c80e68a083ae7",
+      "chars": 12779
+    },
+    {
+      "version": "20260824220611",
+      "name": "opportunities_event_link",
+      "md5": "d6b9c246c98c20f5ed1bceb9593c8c5f",
+      "chars": 212
+    },
+    {
+      "version": "20260825032951",
+      "name": "verifications_application_reference",
+      "md5": "f5ffe6e01c7003a89f8c7c5920af4865",
+      "chars": 15673
+    },
+    {
+      "version": "20260918011342",
+      "name": "activities_foundation",
+      "md5": "49532167b1c274af715860b8d1730ef6",
+      "chars": 23224
+    }
+  ]
+}
