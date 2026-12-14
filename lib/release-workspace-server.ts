@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Check } from "@/lib/release-workspace";
+export const releaseWorkspaceUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const workspaceOpen = () => {
   if(process.env.FLOW_RELEASE_WORKSPACE_ENABLED !== "true" || process.env.VERCEL_ENV === "production") return false;
   const actual = process.env.NEXT_PUBLIC_SUPABASE_URL, isolated = process.env.FLOW_RELEASE_WORKSPACE_STAGE_URL;
@@ -9,6 +10,7 @@ export const workspaceOpen = () => {
     const a=new URL(actual), b=new URL(isolated);
     if(a.origin!==b.origin || a.username || a.password || b.username || b.password) return false;
     if(a.hostname==="mmwgedzsdhabygcrvqdm.supabase.co") return false;
+    if(process.env.VERCEL_ENV==="preview" && a.origin!=="https://hwnxmsxvvtmadjwizyna.supabase.co") return false;
     return a.protocol==="https:" || (process.env.VERCEL_ENV!=="preview" && a.protocol==="http:" && ["localhost","127.0.0.1"].includes(a.hostname));
   } catch { return false; }
 };

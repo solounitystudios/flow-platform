@@ -2,7 +2,6 @@
 import {useState} from "react";
 import {calculate,CHECKS,readiness,ROLES,type Check} from "@/lib/release-workspace";
 import {saveReleaseDraft} from "./actions";
-import {SplitReview} from "./split-review";
 const percent=(x:number)=>new Intl.NumberFormat("en-US",{maximumFractionDigits:2}).format(x)+"%";
 export function Worksheet({projects}:{projects:{id:string;title:string}[]}){
  const [v,setV]=useState<string[]>(Array(8).fill(""));
@@ -20,5 +19,5 @@ export function Worksheet({projects}:{projects:{id:string;title:string}[]}){
   <div className="grid gap-3 sm:grid-cols-2">{CHECKS.map(([id,label],i)=><label key={id}>{label}<select className="block min-h-11 w-full border p-2 dark:bg-ink-900" name={"check-"+id} value={c[i]} onChange={e=>{const x=e.target.value as Check;setC(a=>a.map((y,j)=>i===j?x:y));}}><option value="unknown">Unknown</option><option value="pass">Self-confirmed</option><option value="fail">Outstanding</option></select></label>)}</div>
   <label className="flex min-h-11 items-center gap-2"><input type="checkbox" name="consent" value="yes" required/> Save these self-declarations as an owner-only draft.</label>
   <button className="min-h-11 rounded-lg bg-emerald-400 px-4 py-2 font-bold text-black" disabled={!projects.length}>Save private draft</button>
- </form><SplitReview /></>;
+ </form></>;
 }

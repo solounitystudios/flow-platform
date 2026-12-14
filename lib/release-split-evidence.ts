@@ -39,3 +39,28 @@ export function splitReviewPacket(input: SplitInput) {
     ledgers: reviewSplits(input),
   };
 }
+
+export const splitLanes = ["composition", "master"] as const;
+export function parseSplitDraft(raw: string): SplitInput {
+  if (raw.length > 18000) throw new Error("Split draft too large");
+  const data: unknown = JSON.parse(raw);
+  if (!data || typeof data !== "object" || Array.isArray(data) || Object.keys(data).length !== 2) throw new Error("Invalid split draft");
+  const lanes = data as Record<string,unknown>;
+  function parseLane(lane: typeof splitLanes[number]) {
+    const list = lanes[lane];
+    if (!Array.isArray(list) || list.length > 20) throw new Error("Invalid split lane");
+    return list.map((row:unknown) => {
+      if (!row || typeof row !== "object" || Array.isArray(row) || Object.keys(row).length !== 3) throw new Error("Invalid row");
+      const {party,share,reference} = row as Record<string,unknown>;
+      if (typeof party !== "string" || party.length > 120 ||
+          typeof share !== "string" || share.length > 6 ||
+          typeof reference !== "string" || reference.length > 120 ||
+          (reference.trim()!=="" && !/^[a-z][a-z0-9]{0,11}-[0-9]{1,12}$/i.test(reference.trim())) ||
+          /[\u0000-\u001f]/.test(party) || !/^[0-9.]*$/.test(share)) throw new Error("Invalid split fields");
+      return {party:party.trim(),share,reference:reference.trim()};
+    }).filter(x => x.party || x.share || x.reference);
+  }
+  const result = {composition:parseLane("composition"),master:parseLane("master")};
+  if (!result.composition.length && !result.master.length) throw new Error("No allocations entered");
+  return result;
+}
