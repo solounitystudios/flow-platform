@@ -38,15 +38,59 @@ describe("FLOW recovery", () => {
       }
       if (path.endsWith("/user")) {
         expect(new Headers(req?.headers).get("authorization")).toBe("Bearer synthetic-access");
-        expect(JSON.parse(String(req?.body))).toMatchObject({password});
+        if (req?.method === "PUT") expect(JSON.parse(String(req?.body))).toMatchObject({password});
         return json(user);
       }
       return new Response(null, {status:204});
     });
     const client = auth(fn);
     await expect(completeRecovery(client,email,"345678",password)).resolves.toBe("updated");
-    expect(paths).toEqual(["/auth/v1/verify","/auth/v1/user","/auth/v1/logout"]);
+    expect(paths).toEqual(["/auth/v1/verify","/auth/v1/user","/auth/v1/user","/auth/v1/logout"]);
     await expect(client.getSession()).resolves.toMatchObject({data:{session:null}});
+  });
+
+  const factor = {id: "stage-totp", factor_type: "totp", status: "verified", friendly_name: "Test authenticator"};
+  function mfaAuth(rejectChallenge = false) {
+    const methods: string[] = [];
+    const elevated = { ...session, access_token: "synthetic-aal2" };
+    const fn = vi.fn<typeof fetch>(async (input, req) => {
+      const path = new URL(String(input)).pathname.replace("/auth/v1", "");
+      methods.push(String(req?.method) + " " + path);
+      if (path === "/verify") return json(session);
+      if (path === "/user" && req?.method === "GET") return json({...user, factors: [factor]});
+      if (path === "/factors/stage-totp/challenge") return json({id: "challenge-1"});
+      if (path === "/factors/stage-totp/verify") {
+        expect(JSON.parse(String(req?.body))).toMatchObject({challenge_id:"challenge-1",code:"123456"});
+        return rejectChallenge ? json({code:"mfa_verification_failed",msg:"rejected"}, 401) : json(elevated);
+      }
+      if (path === "/user" && req?.method === "PUT") {
+        expect(new Headers(req?.headers).get("authorization")).toBe("Bearer synthetic-aal2");
+        return json(user);
+      }
+      return new Response(null, {status:204});
+    });
+    return { client: auth(fn), methods };
+  }
+
+  it("does not write a password without the enrolled authenticator", async () => {
+    const {client, methods} = mfaAuth();
+    await expect(completeRecovery(client,email,"345678",password)).resolves.toBe("mfa_required");
+    expect(methods).not.toContain("PUT /user");
+    expect(methods.at(-1)).toBe("POST /logout");
+  });
+
+  it("updates only with the elevated session and closes the temporary session", async () => {
+    const {client, methods} = mfaAuth();
+    await expect(completeRecovery(client,email,"345678",password,"123456")).resolves.toBe("updated");
+    expect(methods).toEqual(["POST /verify","GET /user","POST /factors/stage-totp/challenge","POST /factors/stage-totp/verify","PUT /user","POST /logout"]);
+    await expect(client.getSession()).resolves.toMatchObject({data:{session:null}});
+  });
+
+  it("does not write a password when the authenticator rejects the code", async () => {
+    const {client, methods} = mfaAuth(true);
+    await expect(completeRecovery(client,email,"345678",password,"123456")).resolves.toBe("mfa_invalid");
+    expect(methods).not.toContain("PUT /user");
+    expect(methods.at(-1)).toBe("POST /logout");
   });
 
   it("does not update when the code is invalid", async () => {
