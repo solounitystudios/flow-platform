@@ -15,6 +15,7 @@ import { Achievements } from "@/components/passport/Achievements";
 import { CredentialBadges } from "@/components/passport/CredentialBadges";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { flowIdFromUuid } from "@/lib/passport";
+import { workspaceOpen } from "@/lib/release-workspace-server";
 
 export default async function PassportPage() {
   const user = await getCurrentUser();
@@ -56,6 +57,8 @@ export default async function PassportPage() {
           verified: (passport.skills_verified ?? 0) > 0,
         }}
       />
+
+      {workspaceOpen() && <Link className="inline-block min-h-11 rounded-lg border p-3 underline" href="/release-workspace">Open private Release Workspace</Link>}
 
       {foundingClass && (
         <p className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300">
