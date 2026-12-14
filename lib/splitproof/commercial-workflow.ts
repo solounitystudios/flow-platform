@@ -59,6 +59,8 @@ export type TransitionEvidence = {
 };
 
 export function mayTransition(from: ProspectStage, to: ProspectStage, evidence: TransitionEvidence): boolean {
+  // Validate at runtime as inputs may originate from untyped JSON or database rows.
+  if (!prospectStages.includes(from) || !prospectStages.includes(to)) return false;
   if (from === "Do not contact" || from === "Archived") return false;
   if (to === "Do not contact" || to === "Archived" || to === "Declined") return from !== to;
   if (from === "Declined") return false;
