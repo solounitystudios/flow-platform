@@ -2,8 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Lock } from "lucide-react";
-import { getCurrentUser, getFullProfileByUsername } from "@/lib/data/profile";
+import { getCurrentUser, getPublicPassportByUsername } from "@/lib/data/profile";
 import { getReliabilityBreakdown } from "@/lib/data/reliability";
 import { getConnectionStatus, getSharedSkills } from "@/lib/data/connections";
 import { findMockPersonByUsername, mockPersonToPassportData, mockPersonToRecommendations, mockPersonToSkills } from "@/lib/mock/passport-adapter";
@@ -20,6 +19,8 @@ import { Button } from "@/components/ui/Button";
 import { flowIdFromUuid } from "@/lib/passport";
 import { startDirectConversationAction } from "@/lib/actions";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ username: string }> }): Promise<Metadata> {
   const { username } = await params;
   return { title: `@${username}'s FLOW Passport` };
@@ -27,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ username:
 
 export default async function PublicPassportPage({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
-  const full = await getFullProfileByUsername(username);
+  const full = await getPublicPassportByUsername(username);
 
   if (!full) {
     // A nonexistent Passport must 404 in production. Mock people only exist
@@ -35,10 +36,12 @@ export default async function PublicPassportPage({ params }: { params: Promise<{
     // links don't dead-end — never a stand-in for a real, unclaimed username.
     const mockPerson = isDemoModeEnabled() ? findMockPersonByUsername(username) : null;
     if (!mockPerson) notFound();
+    const demoCard = mockPersonToPassportData(mockPerson);
+    delete demoCard.earnedCents;
 
     return (
       <PassportShell>
-        <PassportCard data={mockPersonToPassportData(mockPerson)} />
+        <PassportCard data={demoCard} />
         <Card>
           <CardHeader>
             <h2 className="font-bold text-ink-900 dark:text-white">Skills</h2>
@@ -77,20 +80,6 @@ export default async function PublicPassportPage({ params }: { params: Promise<{
     viewer && !isSelf ? getSharedSkills(viewer.id, profile.id) : Promise.resolve([]),
   ]);
 
-  if (!profile.public_passport) {
-    return (
-      <PassportShell>
-        <Card>
-          <CardBody className="flex flex-col items-center gap-3 py-16 text-center">
-            <Lock className="h-8 w-8 text-ink-300" />
-            <p className="font-semibold text-ink-900 dark:text-white">This Passport is private</p>
-            <p className="text-sm text-ink-400">@{username} has chosen not to share their Passport publicly.</p>
-          </CardBody>
-        </Card>
-      </PassportShell>
-    );
-  }
-
   return (
     <PassportShell>
       <PassportCard
@@ -108,7 +97,6 @@ export default async function PublicPassportPage({ params }: { params: Promise<{
           eventsAttended: passport.events_attended ?? 0,
           communityProjects: 0,
           recommendationsCount: passport.recommendations ?? 0,
-          earnedCents: passport.earned_cents ?? 0,
           memberSince: profile.created_at,
           availableNow: profile.available_now,
           verified: (passport.skills_verified ?? 0) > 0,

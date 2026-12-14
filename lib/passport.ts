@@ -12,7 +12,7 @@ export interface PassportData {
   eventsAttended: number;
   communityProjects: number;
   recommendationsCount: number;
-  earnedCents: number;
+  earnedCents?: number;
   memberSince: string;
   availableNow: boolean;
   verified: boolean;

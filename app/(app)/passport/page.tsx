@@ -15,6 +15,7 @@ import { Achievements } from "@/components/passport/Achievements";
 import { CredentialBadges } from "@/components/passport/CredentialBadges";
 import { Card, CardBody, CardHeader } from "@/components/ui/Card";
 import { flowIdFromUuid } from "@/lib/passport";
+import { getRequestOrigin } from "@/lib/url";
 
 export default async function PassportPage() {
   const user = await getCurrentUser();
@@ -24,7 +25,8 @@ export default async function PassportPage() {
   if (!full) redirect("/onboarding");
 
   const { profile, passport, skills, recommendations, credentials } = full;
-  const username = profile.username ?? user.id.slice(0, 8);
+  const username = profile.username;
+  const shareOrigin = process.env.VERCEL_ENV === "production" ? "https://www.4thsesh.com" : await getRequestOrigin();
   const breakdown = await getReliabilityBreakdown(user.id);
   const [allAchievements, earnedAchievements, credentialTypes, foundingClass] = await Promise.all([
     getAllAchievements(),
@@ -65,7 +67,7 @@ export default async function PassportPage() {
 
       <Card>
         <CardBody>
-          <PassportActions username={username} initialPublic={profile.public_passport} />
+          <PassportActions username={username} shareOrigin={shareOrigin} initialPublic={profile.public_passport} />
         </CardBody>
       </Card>
 

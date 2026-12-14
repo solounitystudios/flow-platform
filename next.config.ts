@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// Staging-only guard. Do not merge this preview configuration into production.
+if (process.env.VERCEL_ENV !== "preview" ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://hwnxmsxvvtmadjwizyna.supabase.co") {
+  throw new Error("Passport privacy QA requires the isolated FLOW staging project.");
+}
 const isDev = process.env.NODE_ENV !== "production";
 
 const nextConfig: NextConfig = {

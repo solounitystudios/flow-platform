@@ -57,10 +57,12 @@ export function PassportCard({ data, className }: { data: PassportData; classNam
       </div>
 
       <div className="relative mt-5 flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 backdrop-blur">
-        <div>
-          <p className="text-[11px] uppercase tracking-wide text-flow-200">Earned through FLOW</p>
-          <p className="text-lg font-bold">{formatCents(data.earnedCents)}</p>
-        </div>
+        {data.earnedCents !== undefined && (
+          <div>
+            <p className="text-[11px] uppercase tracking-wide text-flow-200">Earned through FLOW</p>
+            <p className="text-lg font-bold">{formatCents(data.earnedCents)}</p>
+          </div>
+        )}
         <div className="text-right">
           <p className="text-[11px] uppercase tracking-wide text-flow-200">Member since</p>
           <p className="text-sm font-semibold">

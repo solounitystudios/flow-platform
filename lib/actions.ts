@@ -278,16 +278,22 @@ export async function updateOpportunityStatusAction(id: string, status: string) 
   revalidatePath("/business");
 }
 
-export async function togglePassportVisibilityAction(isPublic: boolean) {
+export async function togglePassportVisibilityAction(isPublic: boolean): Promise<
+  { isPublic: boolean; error?: never } | { isPublic?: never; error: string }
+> {
+  if (typeof isPublic !== "boolean") return { error: "Invalid Passport visibility setting." };
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return;
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Your session expired. Sign in and try again." };
 
-  await supabase.from("profiles").update({ public_passport: isPublic }).eq("id", user.id);
+  const { data, error } = await supabase.from("profiles").update({ public_passport: isPublic })
+    .eq("id", user.id).select("public_passport, username").single();
+  if (error || data?.public_passport !== isPublic) {
+    return { error: "FLOW couldn’t confirm the visibility change. Refresh to check the current setting before sharing." };
+  }
   revalidatePath("/passport");
-  revalidatePath("/p", "layout");
+  if (data.username) revalidatePath(`/p/${data.username}`);
+  return { isPublic: data.public_passport };
 }
 
 export async function addProfileSkillAction(skillId: string) {

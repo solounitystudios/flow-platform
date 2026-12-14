@@ -57,11 +57,27 @@ export async function getFullProfile(profileId: string): Promise<FullProfile | n
   };
 }
 
-export async function getFullProfileByUsername(username: string): Promise<FullProfile | null> {
+export async function getPublicPassportByUsername(username: string) {
   const supabase = await createClient();
-  const { data: profile } = await supabase.from("profiles").select("*").eq("username", username).maybeSingle();
+  const { data: profile, error } = await supabase.from("profiles")
+    .select("id,username,full_name,avatar_url,city,state,created_at,available_now,bio")
+    .eq("username", username).eq("public_passport", true).maybeSingle();
+  if (error) throw error;
   if (!profile) return null;
-  return getFullProfile(profile.id);
+
+  const [summary, skills, recommendations] = await Promise.all([
+    supabase.from("passport_summary")
+      .select("reliability_score,flow_points,gigs_completed,skills_verified,events_attended,recommendations")
+      .eq("id", profile.id).maybeSingle(),
+    supabase.from("profile_skills").select("*, skill:skills(*)").eq("profile_id", profile.id),
+    supabase.from("recommendations")
+      .select("*, author:profiles!recommendations_author_id_fkey(id,full_name,avatar_url)")
+      .eq("recipient_id", profile.id).order("created_at", { ascending: false }),
+  ]);
+  if (summary.error) throw summary.error;
+  // A visibility change between reads must never render the previously fetched profile.
+  if (!summary.data) return null;
+  return { profile, passport: summary.data, skills: skills.data ?? [], recommendations: recommendations.data ?? [] };
 }
 
 export async function getAllSkills() {

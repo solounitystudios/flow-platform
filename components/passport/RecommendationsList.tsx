@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { relativeTime } from "@/lib/utils";
 import type { Tables } from "@/lib/database.types";
 
-export function RecommendationsList({ recommendations }: { recommendations: (Tables<"recommendations"> & { author: Tables<"profiles"> })[] }) {
+export function RecommendationsList({ recommendations }: { recommendations: (Tables<"recommendations"> & { author: Pick<Tables<"profiles">, "full_name" | "avatar_url"> | null })[] }) {
   if (recommendations.length === 0) {
     return <EmptyState icon={<Quote className="h-6 w-6" />} title="No recommendations yet" body="Complete gigs and events to start earning them." />;
   }
@@ -16,9 +16,9 @@ export function RecommendationsList({ recommendations }: { recommendations: (Tab
         <div key={r.id} className="rounded-2xl border border-ink-100 bg-white p-4 dark:border-ink-800 dark:bg-ink-900">
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center gap-2.5">
-              <Avatar src={r.author.avatar_url} name={r.author.full_name ?? "FLOW Member"} size="sm" />
+              <Avatar src={r.author?.avatar_url} name={r.author?.full_name ?? "FLOW Member"} size="sm" />
               <div>
-                <p className="text-sm font-semibold text-ink-900 dark:text-white">{r.author.full_name}</p>
+                <p className="text-sm font-semibold text-ink-900 dark:text-white">{r.author?.full_name}</p>
                 <p className="text-xs text-ink-400">{relativeTime(r.created_at)}</p>
               </div>
             </div>
