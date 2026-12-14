@@ -33,9 +33,17 @@ export async function setNewPassword(_: RecoveryState, form: FormData): Promise<
     return { error: "Use a matching password of at least 12 characters and no more than 72 bytes." };
   }
 
-  const outcome = await completeRecovery(recoveryClient().auth, email, token.trim(), password)
+  const rawAuthenticatorCode = form.get("authenticatorCode");
+  const rawAuthenticatorName = form.get("authenticatorName");
+  const authenticatorCode = typeof rawAuthenticatorCode === "string" ? rawAuthenticatorCode.trim().slice(0, 20) : "";
+  const authenticatorName = typeof rawAuthenticatorName === "string" ? rawAuthenticatorName.trim().slice(0, 100) : "";
+  const outcome = await completeRecovery(recoveryClient().auth, email, token.trim(), password, authenticatorCode, authenticatorName)
     .catch(() => "failed");
   if (outcome === "invalid") return { error: CODE_INVALID };
+  if (outcome === "mfa_required") return { error: "This account requires an authenticator code. Request a fresh email code and enter both codes." };
+  if (outcome === "mfa_invalid") return { error: "That authenticator code was not accepted. Request a fresh email code and use the current code in your authenticator app." };
+  if (outcome === "mfa_select") return { error: "This account has multiple authenticators. Request a fresh email code and enter the exact name of the authenticator you’re using under More options." };
+  if (outcome === "mfa_unsupported") return { error: "This account’s security method cannot be used on this reset page. Password unchanged." };
   if (outcome !== "updated") return { error: UPDATE_FAILED };
   return { notice: "Your password was updated. Go back to log in with the new password." };
 }

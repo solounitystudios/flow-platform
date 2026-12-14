@@ -27,6 +27,14 @@ export default function RecoveryForms() {
           inputMode="numeric" minLength={6} maxLength={10} />
         <Input id="recovery-password" label="New password" name="password" type="password" required autoComplete="new-password" minLength={12} />
         <Input id="recovery-confirmation" label="Confirm new password" name="confirmation" type="password" required autoComplete="new-password" minLength={12} />
+        <Input id="recovery-authenticator" label="Authenticator app code (if enabled)" name="authenticatorCode" type="text"
+          inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="off" />
+        <p className="text-sm">If you set up two-step verification, enter the current six-digit code from your authenticator app. It is separate from the code emailed to you.</p>
+        <details className="text-sm">
+          <summary>More options</summary>
+          <Input id="recovery-authenticator-name" label="Authenticator name (only if you have more than one)"
+            name="authenticatorName" type="text" maxLength={100} autoComplete="off" />
+        </details>
         {completion.error && <p role="alert">{completion.error}</p>}
         {completion.notice && <p role="status">{completion.notice}</p>}
         <SubmitButton fullWidth pendingLabel="Saving password…">Save new password</SubmitButton>
