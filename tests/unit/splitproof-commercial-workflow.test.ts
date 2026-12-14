@@ -45,6 +45,8 @@ describe("SplitProof outreach gates", () => {
   });
   it("blocks skipped stages, unverified contacts, and opted-out records", () => {
     expect(mayTransition("Research", "Approved", verified)).toBe(false);
+    expect(mayTransition("Unknown" as never, "Research", verified)).toBe(false);
+    expect(mayTransition("Research", "Unknown" as never, verified)).toBe(false);
     expect(mayTransition("Research", "Contact verified", { ...verified, contactVerified: false })).toBe(false);
     expect(mayTransition("Do not contact", "Research", verified)).toBe(false);
   });
