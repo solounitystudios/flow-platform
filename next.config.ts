@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// Owner-only recovery preview. Do not merge this preview-specific guard.
+if (process.env.VERCEL_ENV !== "preview" ||
+    process.env.FLOW_RECOVERY_ENABLED !== "1" ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://hwnxmsxvvtmadjwizyna.supabase.co") {
+  throw new Error("Recovery QA preview requires the isolated FLOW staging project.");
+}
 const isDev = process.env.NODE_ENV !== "production";
 
 const nextConfig: NextConfig = {
