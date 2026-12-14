@@ -11,7 +11,7 @@ create table public.splitproof_commercial_prospects (
   owner_id uuid not null references public.splitproof_commercial_owners(user_id) on delete cascade,
   prospect_id text not null check (prospect_id ~ '^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$'),
   organization text not null check (char_length(btrim(organization)) between 1 and 200),
-  organization_key text generated always as (lower(regexp_replace(btrim(organization), '[[:space:]]+', ' ', 'g'))) stored,
+  organization_key text generated always as (lower(btrim(regexp_replace(normalize(organization, NFKC), '[[:space:]]+', ' ', 'g')))) stored,
   stage text not null default 'Research' check (stage in (
     'Research','Contact verified','Draft ready','Awaiting approval','Approved','Sent',
     'Replied','Discovery','Pilot','Customer','Declined','Do not contact','Archived'
@@ -37,13 +37,13 @@ create policy splitproof_owner_read on public.splitproof_commercial_owners
 
 create policy splitproof_prospect_read on public.splitproof_commercial_prospects
   for select to authenticated
-  using ((select auth.uid()) = owner_id and exists (
+  using ((select auth.uid()) = owner_id and coalesce((select auth.jwt()->>'is_anonymous'), 'true') = 'false' and exists (
     select 1 from public.splitproof_commercial_owners o where o.user_id = owner_id
   ));
 
 create policy splitproof_prospect_stage on public.splitproof_commercial_prospects
   for insert to authenticated
-  with check ((select auth.uid()) = owner_id and stage = 'Research' and exists (
+  with check ((select auth.uid()) = owner_id and coalesce((select auth.jwt()->>'is_anonymous'), 'true') = 'false' and stage = 'Research' and exists (
     select 1 from public.splitproof_commercial_owners o where o.user_id = owner_id
   ));
 
