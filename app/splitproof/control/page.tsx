@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import ProspectImportForm from "./prospect-import-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -100,8 +101,9 @@ export default async function CommercialControlPage() {
           </div>
         )}
       </section>
+      <ProspectImportForm />
       <p className="mt-6 text-sm text-slate-300">
-        Import, approvals, messaging, billing and agent execution are not enabled in this foundation.
+        Outreach approvals, messaging, billing and agent execution are not enabled in this foundation.
       </p>
     </Shell>
   );
