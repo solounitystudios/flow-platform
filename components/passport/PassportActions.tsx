@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Share2, Copy, Download, Check, Eye, EyeOff } from "lucide-react";
+import { Share2, Copy, Check, Eye, EyeOff } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { QrCode } from "@/components/passport/QrCode";
+import { PassportQr } from "@/components/passport/PassportQr";
 import { togglePassportVisibilityAction } from "@/lib/actions";
 
 type Props = { username: string | null; shareOrigin: string; initialPublic: boolean };
@@ -13,12 +13,12 @@ export function PassportActions({ username, shareOrigin, initialPublic }: Props)
   const [pending, startTransition] = useTransition();
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [qrStatus, setQrStatus] = useState<"ready" | "failed">();
   const url = username ? new URL(`/p/${encodeURIComponent(username)}`, shareOrigin).href : null;
 
   async function handleCopy() {
     if (!url || !isPublic) return;
     setError("");
+    setMessage("");
     try {
       await navigator.clipboard.writeText(url);
       setMessage("Link copied.");
@@ -40,20 +40,6 @@ export function PassportActions({ username, shareOrigin, initialPublic }: Props)
     }
   }
 
-  function handleDownloadQr() {
-    if (!isPublic || qrStatus !== "ready") return;
-    const canvas = document.querySelector<HTMLCanvasElement>("#passport-qr canvas");
-    if (!canvas) return;
-    try {
-      const link = document.createElement("a");
-      link.download = `flow-passport-${username}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    } catch {
-      setError("Couldn’t save the QR code. You can still copy the link.");
-    }
-  }
-
   function toggleVisibility() {
     setError("");
     setMessage("");
@@ -66,7 +52,6 @@ export function PassportActions({ username, shareOrigin, initialPublic }: Props)
         }
         setIsPublic(result.isPublic);
         setMessage(result.isPublic ? "Passport is public." : "Passport is private.");
-        setQrStatus(undefined);
       } catch {
         setError("FLOW couldn’t confirm the change. Refresh to check the current setting.");
       }
@@ -84,21 +69,10 @@ export function PassportActions({ username, shareOrigin, initialPublic }: Props)
         </Button>
       </div>
       {!url && <p className="text-sm">Add a username in Settings before sharing your Passport.</p>}
-      {isPublic && url && (
+      {isPublic && url && username && (
         <div className="space-y-3">
-          <div id="passport-qr" className="flex items-center gap-4">
-            <div className="rounded-2xl border border-ink-100 bg-white p-2 dark:border-ink-800">
-              <QrCode value={url} size={96} onResult={setQrStatus} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">{qrStatus === "failed" ? "QR unavailable" : "Scan to view Passport"}</p>
-              <p className="break-all text-xs text-ink-500">{url}</p>
-            </div>
-          </div>
+          <PassportQr key={url} url={url} username={username} pending={pending} />
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" onClick={handleDownloadQr} disabled={qrStatus !== "ready" || pending}>
-              <Download className="h-4 w-4" /> Save QR
-            </Button>
             <Button variant="outline" size="sm" onClick={handleCopy} disabled={pending}>
               {message === "Link copied." ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} Copy link
             </Button>
