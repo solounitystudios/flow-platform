@@ -338,22 +338,26 @@ export interface LifecycleResult {
   error?: string;
 }
 
-export async function applyToOpportunityAction(opportunityId: string): Promise<LifecycleResult> {
+export async function applyToOpportunityAction(opportunityId: string): Promise<{ applicationId: string } | { error: string }> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return { error: "Log in to apply." };
 
-  const { error } = await supabase.from("applications").insert({ opportunity_id: opportunityId, applicant_id: user.id });
+  const { data, error } = await supabase
+    .from("applications")
+    .insert({ opportunity_id: opportunityId, applicant_id: user.id })
+    .select("id")
+    .single();
   if (error) {
     if (error.code === "23505") return { error: "You've already applied to this opportunity." };
-    return { error: error.message };
+    return { error: "Could not submit your application. Refresh and try again." };
   }
 
   revalidatePath(`/gigs/${opportunityId}`);
   revalidatePath("/applications");
-  return {};
+  return { applicationId: data.id };
 }
 
 export async function claimOpportunityAction(opportunityId: string): Promise<LifecycleResult> {
@@ -377,9 +381,22 @@ export async function claimOpportunityAction(opportunityId: string): Promise<Lif
 
 export async function withdrawApplicationAction(applicationId: string): Promise<LifecycleResult> {
   const supabase = await createClient();
-  const { error } = await supabase.from("applications").update({ status: "withdrawn" }).eq("id", applicationId);
-  if (error) return { error: error.message };
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "Log in to withdraw your application." };
 
+  const { data, error } = await supabase
+    .from("applications")
+    .update({ status: "withdrawn" })
+    .eq("id", applicationId)
+    .eq("applicant_id", user.id)
+    .eq("status", "pending")
+    .select("opportunity_id")
+    .maybeSingle();
+  if (error || !data) {
+    return { error: "Could not withdraw this application. Refresh to check its status." };
+  }
+
+  revalidatePath(`/gigs/${data.opportunity_id}`);
   revalidatePath("/applications");
   return {};
 }
