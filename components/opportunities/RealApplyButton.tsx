@@ -34,18 +34,24 @@ export function RealApplyButton({
   function handleApply() {
     setError(null);
     startTransition(async () => {
-      const action = instantBook ? claimOpportunityAction : applyToOpportunityAction;
-      const result = await action(opportunityId);
-      if (result.error) {
+      if (instantBook) {
+        const result = await claimOpportunityAction(opportunityId);
+        if (result.error) setError(result.error);
+        else setStatus("accepted");
+        return;
+      }
+      const result = await applyToOpportunityAction(opportunityId);
+      if ("error" in result) {
         setError(result.error);
         return;
       }
-      setStatus(instantBook ? "accepted" : "pending");
+      setApplicationId(result.applicationId);
+      setStatus("pending");
     });
   }
 
   function handleWithdraw() {
-    if (!applicationId) return;
+    if (!applicationId) return setError("Refresh to load your application before withdrawing.");
     setError(null);
     startTransition(async () => {
       const result = await withdrawApplicationAction(applicationId);
@@ -102,7 +108,7 @@ export function RealApplyButton({
       )}
 
       {error && (
-        <p className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-950/40">
+        <p role="alert" className="flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-950/40">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </p>
       )}

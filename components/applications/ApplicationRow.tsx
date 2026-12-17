@@ -23,12 +23,15 @@ const STATUS_TONE: Record<string, "neutral" | "verified" | "flow" | "danger" | "
 export function ApplicationRow({ application }: { application: MyApplicationRow }) {
   const [status, setStatus] = useState(application.status);
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
   const org = application.opportunity.organization;
 
   function handleWithdraw() {
+    setError(null);
     startTransition(async () => {
       const result = await withdrawApplicationAction(application.id);
-      if (!result.error) setStatus("withdrawn");
+      if (result.error) setError(result.error);
+      else setStatus("withdrawn");
     });
   }
 
@@ -46,6 +49,7 @@ export function ApplicationRow({ application }: { application: MyApplicationRow 
           <MapPin className="h-3 w-3" /> {application.opportunity.location_name ?? application.opportunity.city}
           {application.opportunity.starts_at && ` · ${formatDateTime(application.opportunity.starts_at)}`}
         </p>
+        {error && <p role="alert" className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>}
       </div>
       <div className={cn("flex shrink-0 items-center gap-2", pending && "opacity-50")}>
         <Badge tone={STATUS_TONE[status] ?? "neutral"}>{status.replace("_", " ")}</Badge>
