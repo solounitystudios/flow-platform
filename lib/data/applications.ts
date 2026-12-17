@@ -1,8 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import type { PassportSummary, Tables } from "@/lib/database.types";
 
-export type ApplicantRow = Tables<"applications"> & {
-  applicant: Tables<"profiles">;
+export type ApplicantRow = Pick<Tables<"applications">, "id" | "status" | "created_at" | "applicant_id"> & {
+  applicant: Pick<Tables<"profiles">, "username" | "avatar_url" | "full_name" | "city" | "state"> | null;
   passport: PassportSummary | null;
 };
 
@@ -10,23 +10,23 @@ export async function getApplicantsForOpportunity(opportunityId: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("applications")
-    .select("*, applicant:profiles!applications_applicant_id_fkey(*)")
+    .select("id, status, created_at, applicant_id, applicant:profiles!applications_applicant_id_fkey(username, avatar_url, full_name, city, state)")
     .eq("opportunity_id", opportunityId)
     .order("created_at", { ascending: true });
 
-  const rows = (data ?? []) as (Tables<"applications"> & { applicant: Tables<"profiles"> })[];
-  if (rows.length === 0) return [] as ApplicantRow[];
-
-  const { data: passports } = await supabase
-    .from("passport_summary")
-    .select("*")
-    .in(
-      "id",
-      rows.map((r) => r.applicant_id),
-    );
+  // A blocked profile can be hidden by RLS even when its application is visible.
+  const rows = (data ?? []) as Omit<ApplicantRow, "passport">[];
+  const visibleIds = rows.filter((r) => r.applicant).map((r) => r.applicant_id);
+  const passports = visibleIds.length
+    ? (await supabase.from("passport_summary").select("*").in("id", visibleIds)).data
+    : [];
   const byId = new Map((passports ?? []).map((p) => [p.id, p]));
 
-  return rows.map((r) => ({ ...r, passport: byId.get(r.applicant_id) ?? null }));
+  return rows.map((r): ApplicantRow => {
+    // Client props must not contain a hidden profile's ID or Passport.
+    if (!r.applicant) return { ...r, applicant_id: "", applicant: null, passport: null };
+    return { ...r, passport: byId.get(r.applicant_id) ?? null };
+  });
 }
 
 export type MyApplicationRow = Tables<"applications"> & {

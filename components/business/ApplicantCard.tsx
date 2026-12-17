@@ -34,6 +34,15 @@ export function ApplicantCard({ row, opportunityId, hasRecommendation }: { row: 
   const [pending, startTransition] = useTransition();
   const [showRecommend, setShowRecommend] = useState(false);
   const [recommended, setRecommended] = useState(hasRecommendation);
+  const applicant = row.applicant;
+  if (!applicant) {
+    return (
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-ink-100 p-4 dark:border-ink-800">
+        <p className="text-sm text-ink-600 dark:text-ink-300">Applicant profile unavailable</p>
+        <Badge tone={STATUS_TONE[row.status] ?? "neutral"}>{row.status.replace("_", " ")}</Badge>
+      </div>
+    );
+  }
   const passport = row.passport;
 
   function act(action: (id: string, oppId: string) => Promise<{ error?: string }>, next: string, confirmMessage?: string) {
@@ -49,15 +58,15 @@ export function ApplicantCard({ row, opportunityId, hasRecommendation }: { row: 
   return (
     <div className="rounded-2xl border border-ink-100 bg-white p-4 dark:border-ink-800 dark:bg-ink-900">
       <div className="flex items-start justify-between gap-3">
-        <Link href={`/p/${row.applicant.username ?? row.applicant_id}`} className="flex items-center gap-3">
-          <Avatar src={row.applicant.avatar_url} name={row.applicant.full_name ?? "FLOW Member"} size="lg" />
+        <Link href={`/p/${applicant.username ?? row.applicant_id}`} className="flex items-center gap-3">
+          <Avatar src={applicant.avatar_url} name={applicant.full_name ?? "FLOW Member"} size="lg" />
           <div>
             <p className="flex items-center gap-1 font-semibold text-ink-900 dark:text-white">
-              {row.applicant.full_name}
+              {applicant.full_name}
               {(passport?.skills_verified ?? 0) > 0 && <BadgeCheck className="h-3.5 w-3.5 text-flow-600" />}
             </p>
             <p className="text-xs text-ink-400">
-              {row.applicant.city}, {row.applicant.state} · Applied {relativeTime(row.created_at)}
+              {applicant.city}, {applicant.state} · Applied {relativeTime(row.created_at)}
             </p>
           </div>
         </Link>
@@ -79,7 +88,7 @@ export function ApplicantCard({ row, opportunityId, hasRecommendation }: { row: 
             <Button size="sm" onClick={() => act(acceptApplicantAction, "accepted")} disabled={pending}>
               <Check className="h-3.5 w-3.5" /> Accept
             </Button>
-            <Button size="sm" variant="outline" onClick={() => act(rejectApplicantAction, "rejected", `Reject ${row.applicant.full_name}'s application?`)} disabled={pending}>
+            <Button size="sm" variant="outline" onClick={() => act(rejectApplicantAction, "rejected", `Reject ${applicant.full_name}'s application?`)} disabled={pending}>
               <X className="h-3.5 w-3.5" /> Reject
             </Button>
           </>
@@ -93,7 +102,7 @@ export function ApplicantCard({ row, opportunityId, hasRecommendation }: { row: 
             <Button
               size="sm"
               variant="outline"
-              onClick={() => act(markNoShowAction, "no_show", `Report ${row.applicant.full_name} as a no-show? This affects their reliability score.`)}
+              onClick={() => act(markNoShowAction, "no_show", `Report ${applicant.full_name} as a no-show? This affects their reliability score.`)}
               disabled={pending}
               className="text-red-500"
             >
@@ -118,7 +127,7 @@ export function ApplicantCard({ row, opportunityId, hasRecommendation }: { row: 
           <RecommendationForm
             opportunityId={opportunityId}
             recipientId={row.applicant_id}
-            recipientName={row.applicant.full_name ?? "this member"}
+            recipientName={applicant.full_name ?? "this member"}
             onDone={() => {
               setRecommended(true);
               setShowRecommend(false);
