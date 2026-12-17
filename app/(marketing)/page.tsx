@@ -61,6 +61,9 @@ export default function LandingPage() {
                 See live opportunities
               </Button>
             </div>
+            <Link href="/careers" className="mt-5 inline-block font-semibold text-flow-700 underline underline-offset-4 dark:text-flow-300">
+              Get a free résumé assessment
+            </Link>
             <div className="mt-8 flex items-center gap-5 text-sm text-ink-400">
               <span>Always free for members</span>
               <span className="h-1 w-1 rounded-full bg-ink-300" />

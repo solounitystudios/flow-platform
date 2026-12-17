@@ -14,6 +14,21 @@ export type Database = {
   }
   public: {
     Tables: {
+      career_requests: {
+        Row: {
+          id: string
+          customer_id: string
+          created_at: string
+          target_role: string
+          package_id: string
+          price_cents: number
+          status: keyof typeof import("./careers").stages
+          document_text: string | null
+        }
+        Insert: { customer_id: string; target_role: string; package_id: string; price_cents: number }
+        Update: never
+        Relationships: []
+      }
       achievements: {
         Row: {
           description: string
