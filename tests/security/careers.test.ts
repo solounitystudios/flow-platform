@@ -62,7 +62,7 @@ it("uses server identity and pricing, never caller overrides", async () => {
   db.auth.getUser.mockResolvedValue({ data: { user: { id: "member" } } });
   db.insert.mockResolvedValue({ error: null });
   await requestService("", form());
-  expect(db.insert).toHaveBeenCalledWith({ target_role: "Sales manager", package_id: "resume", price_cents: 4900, customer_id: "member" });
+  expect(db.insert).toHaveBeenCalledWith({ consent_given: true, target_role: "Sales manager", package_id: "resume", price_cents: 4900, customer_id: "member" });
 });
 
 it("does not disclose documents or accept requests anonymously", async () => {

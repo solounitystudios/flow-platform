@@ -19,13 +19,14 @@ export type Database = {
           id: string
           customer_id: string
           created_at: string
+          consent_given: boolean
           target_role: string
           package_id: string
           price_cents: number
           status: keyof typeof import("./careers").stages
           document_text: string | null
         }
-        Insert: { customer_id: string; target_role: string; package_id: string; price_cents: number }
+        Insert: { consent_given: boolean; customer_id: string; target_role: string; package_id: string; price_cents: number }
         Update: never
         Relationships: []
       }

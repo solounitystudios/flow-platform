@@ -5,6 +5,7 @@ create table public.career_requests (
   customer_id uuid not null references auth.users(id),
   package_id text not null,
   price_cents integer not null,
+  consent_given boolean not null check (consent_given is true),
   target_role text not null check (char_length(btrim(target_role)) between 2 and 80 and target_role !~ '[[:cntrl:]@]'),
   created_at timestamptz not null default now(),
   status text not null default 'requested'

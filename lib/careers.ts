@@ -18,7 +18,7 @@ export function parseIntake(form: FormData) {
   if (!plan || form.get("consent") !== "yes" || typeof role !== "string") return null;
   const target = role.trim();
   if (target.length < 2 || target.length > 80 || /[\r\n@]/.test(target)) return null;
-  return { package_id: plan.id, target_role: target, price_cents: plan.cents };
+  return { consent_given: true, package_id: plan.id, target_role: target, price_cents: plan.cents };
 }
 
 export const checks = [

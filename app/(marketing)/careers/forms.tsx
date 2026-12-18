@@ -1,19 +1,17 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { requestService } from "@/lib/career-actions";
 import { packages, recommendations, checks } from "@/lib/careers";
 
 export function Assessment() {
+  const checklist = useRef<HTMLFieldSetElement>(null);
   const [tips, setTips] = useState<string[] | null>(null);
 
   return (
-    <form onChange={() => setTips(null)} onSubmit={event => {
-      event.preventDefault();
-      setTips(recommendations(new FormData(event.currentTarget)));
-    }}>
-      <fieldset>
+    <div>
+      <fieldset ref={checklist} onChange={() => setTips(null)}>
         <legend className="font-semibold">Check each statement that applies.</legend>
         <div className="my-4 divide-y divide-ink-200 dark:divide-ink-700">
           {checks.map(([question], index) => (
@@ -24,7 +22,13 @@ export function Assessment() {
           ))}
         </div>
       </fieldset>
-      <Button type="submit" fullWidth>Show my next steps</Button>
+      <Button type="button" fullWidth onClick={() => {
+        const answers = new FormData();
+        checklist.current?.querySelectorAll<HTMLInputElement>("input:checked").forEach(input => {
+          answers.set(input.name, input.value);
+        });
+        setTips(recommendations(answers));
+      }}>Show my next steps</Button>
       <div aria-live="polite">
         {tips && (
           <div className="mt-5 rounded-xl bg-flow-50 p-4 dark:bg-flow-950">
@@ -37,7 +41,7 @@ export function Assessment() {
           </div>
         )}
       </div>
-    </form>
+    </div>
   );
 }
 

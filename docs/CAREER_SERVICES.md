@@ -20,7 +20,7 @@ prevention, document isolation and anonymous denial.
 No migration or launch permission follows from this PR. For an isolated staging
 trial, review migration 20261217163000 with an operator. It intentionally leaves
 customer insertion disabled. Only after confirming the correct environment,
-grant INSERT on the four columns customer_id, package_id, price_cents and
+grant INSERT on the five columns customer_id, package_id, price_cents, consent_given and
 target_role to authenticated. Set FLOW_CAREER_INTAKE to enabled and rebuild.
 Use two synthetic members to verify one open inquiry per account and ensure
 neither can retrieve the other member’s file.
@@ -38,3 +38,8 @@ restricts removal while requests remain. Confirm staging authorization and
 privacy checks. A later payment integration must rederive prices from package IDs,
 verify event signatures, deduplicate payment events and reconcile refunds.
 A request or delivery status is never evidence of payment.
+
+Both the action and database require affirmative consent. The staging grant
+allows direct inserts. Keep it out of production until launch review.
+Delivered records should remain delivered. Closing a delivered row would
+require removing the document, which is outside this workflow.
