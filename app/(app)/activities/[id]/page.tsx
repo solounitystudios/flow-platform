@@ -89,11 +89,11 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
       {activity.isOwner && (
         <section className="space-y-3">
           <h2 className="flex items-center gap-1.5 font-bold text-ink-900 dark:text-white">
-            <Users2 className="h-4 w-4" /> Participants ({participants.length})
+            <Users2 className="h-4 w-4" /> Visible participants ({participants.length})
           </h2>
 
           {participants.length === 0 ? (
-            <EmptyState title="No one's joined yet" body="Once people join, they'll show up here." />
+            <EmptyState title="No visible participants" body="Only participants whose profiles you can view appear here." />
           ) : (
             <div className="space-y-2.5">
               {activeParticipants.map((p) => (

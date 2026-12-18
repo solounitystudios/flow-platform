@@ -52,7 +52,7 @@ export async function getFullProfile(profileId: string): Promise<FullProfile | n
       earned_cents: 0,
     },
     skills: (skills ?? []) as FullProfile["skills"],
-    recommendations: (recommendations ?? []) as FullProfile["recommendations"],
+    recommendations: ((recommendations ?? []) as FullProfile["recommendations"]).filter(row => row.author != null),
     credentials: credentials ?? [],
   };
 }
