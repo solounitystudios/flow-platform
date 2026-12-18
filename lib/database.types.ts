@@ -14,6 +14,22 @@ export type Database = {
   }
   public: {
     Tables: {
+      career_requests: {
+        Row: {
+          id: string
+          customer_id: string
+          created_at: string
+          consent_given: boolean
+          target_role: string
+          package_id: string
+          price_cents: number
+          status: keyof typeof import("./careers").stages
+          document_text: string | null
+        }
+        Insert: { consent_given: boolean; customer_id: string; target_role: string; package_id: string; price_cents: number }
+        Update: never
+        Relationships: []
+      }
       achievements: {
         Row: {
           description: string
@@ -3867,6 +3883,14 @@ export type Database = {
       }
     }
     Functions: {
+      career_queue: {
+        Args: Record<never, never>
+        Returns: { request_id: string; package_id: string; target_role: string; stage: "requested" | "reviewing" | "preparing" }[]
+      }
+      progress_career_request: {
+        Args: { p_request: string; p_expected: string; p_next: string; p_document?: string }
+        Returns: boolean
+      }
       _award_founding_class: {
         Args: { p_granted_by: string; p_profile_id: string; p_reason: string }
         Returns: undefined

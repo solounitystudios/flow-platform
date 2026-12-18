@@ -37,6 +37,9 @@ export default async function AdminHomePage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-xl font-semibold text-ink-900 dark:text-white">Outreach overview</h1>
+        {process.env.FLOW_CAREER_FULFILLMENT === "enabled" && (
+          <Link href="/admin/careers" className="inline-block py-3 underline">Assigned career requests</Link>
+        )}
         <p className="text-sm text-ink-500 dark:text-ink-400">Employer outreach pipeline at a glance. Archived and not-interested prospects are excluded below.</p>
       </div>
 
