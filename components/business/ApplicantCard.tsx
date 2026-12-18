@@ -128,7 +128,7 @@ export function ApplicantCard({ row, opportunityId, hasRecommendation }: { row: 
       )}
 
       {error && (
-        <p className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-950/40">
+        <p role="alert" className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600 dark:bg-red-950/40">
           <AlertCircle className="h-3.5 w-3.5 shrink-0" /> {error}
         </p>
       )}
