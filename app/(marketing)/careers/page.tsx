@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { packages, stages } from "@/lib/careers";
+import { customerUpdates, packages, stages } from "@/lib/careers";
 import { createClient } from "@/lib/supabase/server";
 import { Assessment, Intake } from "./forms";
 
@@ -27,7 +27,9 @@ async function Requests() {
             <article className="mb-3 rounded-xl border border-ink-300 p-4 dark:border-ink-700" key={item.id}>
               <h4 className="break-words font-semibold">{item.target_role}</h4>
               <p>{packages.find(plan => plan.id === item.package_id)?.name} · {item.created_at.slice(0, 10)}</p>
-              <p>{stages[item.status]}</p>
+              <p className="font-semibold">{stages[item.status]}</p>
+              <p className="mt-1 text-sm">{customerUpdates[item.status]}</p>
+              <p className="mt-2 break-all text-xs">Request ID {item.id}</p>
               {item.status === "delivered" && (
                 <a href={`/careers/${item.id}/document`} className="inline-block py-3 font-bold underline">
                   Download text document

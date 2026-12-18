@@ -3883,6 +3883,14 @@ export type Database = {
       }
     }
     Functions: {
+      career_queue: {
+        Args: Record<never, never>
+        Returns: { request_id: string; package_id: string; target_role: string; stage: "requested" | "reviewing" | "preparing" }[]
+      }
+      progress_career_request: {
+        Args: { p_request: string; p_expected: string; p_next: string; p_document?: string }
+        Returns: boolean
+      }
       _award_founding_class: {
         Args: { p_granted_by: string; p_profile_id: string; p_reason: string }
         Returns: undefined

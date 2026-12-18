@@ -32,3 +32,20 @@ export const checks = [
 export function recommendations(answers: FormData) {
   return checks.flatMap(([, tip], i) => answers.get(String(i)) === "yes" ? [] : [tip]);
 }
+
+export const customerUpdates = {
+  requested: "We received your request. No charge was made. Check here for updates.",
+  reviewing: "Your writer is reviewing your request. Confirm scope and timing before work starts.",
+  preparing: "Your document is in preparation. Return here for your private download.",
+  delivered: "Your document is ready. Save a copy and verify names, dates and achievements before applying.",
+  closed: "This request is closed. You can start another when requests are open.",
+} satisfies Record<keyof typeof stages, string>;
+
+export const nextStage = { requested: "reviewing", reviewing: "preparing", preparing: "delivered" } as const;
+
+// No real order identifier or payment API. Only used in the synthetic rehearsal.
+export function rehearseCheckout(packageId: string, scenario: "approved" | "declined" | "cancelled") {
+  const plan = packages.find(item => item.id === packageId);
+  if (!plan || !["approved", "declined", "cancelled"].includes(scenario)) throw new Error("Invalid rehearsal");
+  return { simulation: true, packageId, scenario, amountCents: plan.cents, chargedCents: 0 } as const;
+}

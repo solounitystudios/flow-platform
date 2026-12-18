@@ -43,3 +43,39 @@ Both the action and database require affirmative consent. The staging grant
 allows direct inserts. Keep it out of production until launch review.
 Delivered records should remain delivered. Closing a delivered row would
 require removing the document, which is outside this workflow.
+
+## Fulfillment and support rehearsal
+
+The queue at `/admin/careers` requires an active admin using MFA at AAL2,
+an explicit assignment and `FLOW_CAREER_FULFILLMENT=enabled`. Customers see
+stage-specific updates in their own history at `/careers`. The implementation
+sends no email or SMS. Use [the operator playbook](CAREER_OPERATOR.md).
+
+Run the in-memory test above from the repository root. It applies both career
+migrations, the actual admin helper and synthetic session claims. It checks the
+operator grants are absent initially. The test temporarily grants the queue and
+transition functions to the authenticated role **inside the fixture only**.
+It exercises unassigned, low-assurance, customer and assigned identities,
+transition ordering, stale writes, document visibility and event recording.
+It does not exercise a real sign-in, token verification, MFA enrollment or a hosted database.
+
+For a separately approved isolated staging environment, review migration
+20261218022500 after 20261217163000. Confirm existing helper and role grants.
+An authorized administrator must assign a synthetic request ID and a different
+synthetic operator ID in career_assignments. The two function signatures
+are public.career_queue() and public.progress_career_request(uuid,text,text,text).
+Review granting execute to authenticated for these two functions only.
+No app role needs access to career_assignments or career_events. Verify a
+second MFA admin with no assignment sees an empty list. Confirm an ordinary
+customer and a low-assurance admin cannot transition any request.
+
+The local rehearsal appears only when fulfillment and
+`FLOW_CAREER_REHEARSAL=enabled` are both enabled and VERCEL_ENV differs
+from production. Select each package, then exercise approved, declined and
+cancelled. Every result must display zero charged, disappear after reload
+and have no effect on stage or delivery. No checkout provider is contacted.
+
+Pause fulfillment by revoking execute from authenticated for both RPCs and
+disabling both operator flags. Confirm queue access and updates are denied.
+Do not delete requests, assignments, audit events or delivered documents.
+Keep reviewed customer history available unless responding to a privacy incident.
