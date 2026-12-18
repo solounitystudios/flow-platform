@@ -79,3 +79,20 @@ Pause fulfillment by revoking execute from authenticated for both RPCs and
 disabling both operator flags. Confirm queue access and updates are denied.
 Do not delete requests, assignments, audit events or delivered documents.
 Keep reviewed customer history available unless responding to a privacy incident.
+
+## Local document transport verification
+
+Run `node tests/isolated/career-document-http.mjs` in the repository root after
+installing dependencies. The rehearsal needs loopback sockets and a temporary
+directory that supports symlinks. Use a disposable development host. It copies
+only the route, middleware and required configuration and types, builds them with
+Next.js Webpack, then starts two ephemeral 127.0.0.1 listeners. No hosted
+credentials, .env file or real documents are used.
+
+The test exercises the production route code, proxy, cookie handling and Supabase
+SSR client against synthetic Auth and REST endpoints. It checks owner and
+non-owner GET and HEAD requests, missing and rejected sessions, malformed IDs,
+undelivered content and backend failure. It verifies private attachment headers,
+non-cacheable responses and identity filtering independent of RLS. This does
+not verify hosted Auth, real MFA, production network settings or live database
+policies. Run the separate database rehearsal for the RLS checks.
