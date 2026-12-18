@@ -401,42 +401,57 @@ export async function withdrawApplicationAction(applicationId: string): Promise<
   return {};
 }
 
-export async function acceptApplicantAction(applicationId: string, opportunityId: string): Promise<LifecycleResult> {
+// Keep the expected source state in the UPDATE so a concurrent withdrawal
+// or another employer decision cannot produce a false success.
+async function changeApplicantStatus(
+  applicationId: string,
+  opportunityId: string,
+  next: "accepted" | "rejected" | "completed" | "no_show",
+): Promise<LifecycleResult> {
   const supabase = await createClient();
-  const { error } = await supabase.from("applications").update({ status: "accepted" }).eq("id", applicationId);
-  if (error) return { error: error.message };
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
+  if (authError || !user) return { error: "Log in to manage applicants." };
 
-  revalidatePath(`/business/opportunities/${opportunityId}`);
+  const { data: owned, error: ownerError } = await supabase
+    .from("opportunities")
+    .select("id")
+    .eq("id", opportunityId)
+    .eq("created_by", user.id)
+    .maybeSingle();
+  if (ownerError || !owned) return { error: "You cannot manage this opportunity." };
+
+  const expected = next === "accepted" || next === "rejected" ? "pending" : "accepted";
+  const { data, error } = await supabase
+    .from("applications")
+    .update({ status: next })
+    .eq("id", applicationId)
+    .eq("opportunity_id", owned.id)
+    .eq("status", expected)
+    .select("id, status")
+    .maybeSingle();
+  if (error || !data || data.id !== applicationId || data.status !== next) {
+    return { error: "Could not update this application. Refresh to check its status and available slots." };
+  }
+
+  revalidatePath(`/business/opportunities/${owned.id}`);
   revalidatePath("/business");
   return {};
+}
+
+export async function acceptApplicantAction(applicationId: string, opportunityId: string): Promise<LifecycleResult> {
+  return changeApplicantStatus(applicationId, opportunityId, "accepted");
 }
 
 export async function rejectApplicantAction(applicationId: string, opportunityId: string): Promise<LifecycleResult> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("applications").update({ status: "rejected" }).eq("id", applicationId);
-  if (error) return { error: error.message };
-
-  revalidatePath(`/business/opportunities/${opportunityId}`);
-  return {};
+  return changeApplicantStatus(applicationId, opportunityId, "rejected");
 }
 
 export async function markCompletedAction(applicationId: string, opportunityId: string): Promise<LifecycleResult> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("applications").update({ status: "completed" }).eq("id", applicationId);
-  if (error) return { error: error.message };
-
-  revalidatePath(`/business/opportunities/${opportunityId}`);
-  revalidatePath("/business");
-  return {};
+  return changeApplicantStatus(applicationId, opportunityId, "completed");
 }
 
 export async function markNoShowAction(applicationId: string, opportunityId: string): Promise<LifecycleResult> {
-  const supabase = await createClient();
-  const { error } = await supabase.from("applications").update({ status: "no_show" }).eq("id", applicationId);
-  if (error) return { error: error.message };
-
-  revalidatePath(`/business/opportunities/${opportunityId}`);
-  return {};
+  return changeApplicantStatus(applicationId, opportunityId, "no_show");
 }
 
 export async function cancelAcceptedApplicationAction(applicationId: string): Promise<LifecycleResult> {
