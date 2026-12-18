@@ -168,7 +168,7 @@ export async function getParticipantsForActivity(activityId: string): Promise<Ac
     .eq("activity_id", activityId)
     .order("joined_at", { ascending: true });
 
-  return (data ?? []) as ActivityParticipantRow[];
+  return ((data ?? []) as ActivityParticipantRow[]).filter(row => row.profile != null);
 }
 
 export type ActivityLinkCandidate = Pick<Tables<"activities">, "id" | "organization_id" | "created_by" | "title" | "status">;

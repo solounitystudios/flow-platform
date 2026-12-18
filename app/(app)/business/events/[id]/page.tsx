@@ -88,11 +88,11 @@ export default async function ManageEventPage({ params }: { params: Promise<{ id
 
       <section className="space-y-3">
         <h2 className="flex items-center gap-1.5 font-bold text-ink-900 dark:text-white">
-          <Users2 className="h-4 w-4" /> Attendees ({attendees.length})
+          <Users2 className="h-4 w-4" /> Visible attendees ({attendees.length})
         </h2>
 
         {attendees.length === 0 ? (
-          <EmptyState title="No one's registered yet" body="Once people grab tickets, they'll show up here." />
+          <EmptyState title="No visible attendees" body="Only attendees whose profiles you can view appear here." />
         ) : (
           <div className="space-y-2.5">
             {active.map((a) => (

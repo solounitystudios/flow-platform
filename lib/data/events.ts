@@ -181,7 +181,7 @@ export async function getAttendeesForEvent(eventId: string): Promise<AttendeeRow
     .eq("event_id", eventId)
     .order("reserved_at", { ascending: true });
 
-  return (data ?? []) as AttendeeRow[];
+  return ((data ?? []) as AttendeeRow[]).filter(row => row.profile != null);
 }
 
 export async function getAttendeeCounts(eventIds: string[]) {
